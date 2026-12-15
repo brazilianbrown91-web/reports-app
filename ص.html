@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تجربة التسجيل عبر Webhook</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0d1117;
+      color: #f0f6fc;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h2 { margin: 0 0 8px; font-size: 1.3rem; }
+    p { margin: 0 0 20px; color: #8b949e; font-size: 0.9rem; }
+    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #c9d1d9; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    input:focus { outline: none; border-color: #58a6ff; }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #238636;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #2ea043; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 16px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+      text-align: center;
+    }
+    .success { background: rgba(46, 160, 67, 0.15); color: #3fb950; border: 1px solid #2ea043; }
+    .error { background: rgba(248, 81, 73, 0.15); color: #f85149; border: 1px solid #f85149; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>تسجيل تجريبي</h2>
+    <p>أدخل بيانات وهمية لتجربة الإرسال إلى الشيت</p>
+
+    <form id="signupForm">
+      <label for="email">البريد الإلكتروني</label>
+      <input type="email" id="email" placeholder="test@example.com" required>
+
+      <label for="password">كلمة المرور (تجريبية)</label>
+      <input type="password" id="password" placeholder="••••••••" required>
+
+      <button type="submit" id="submitBtn">إرسال البيانات</button>
+    </form>
+
+    <div id="statusBox" class="status"></div>
+  </div>
+
+  <script>
+    // 👇 ضع رابط الـ Webhook الخاص بك هنا (Test URL أو Production URL)
+    const WEBHOOK_URL = "https://YOUR-N8N-INSTANCE.app.n8n.cloud/webhook-test/register-test";
+
+    const form = document.getElementById("signupForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري الإرسال...";
+      statusBox.style.display = "none";
+
+      // البيانات بصيغة JSON التي ستصل للويب هوك
+      const payload = {
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error("فشل الاتصال بالويب هوك: " + response.status);
+        }
+
+        const result = await response.json().catch(() => ({}));
+
+        statusBox.className = "status success";
+        statusBox.textContent = result.message || "تم الإرسال بنجاح! شيك على الشيت.";
+        statusBox.style.display = "block";
+        form.reset();
+      } catch (err) {
+        statusBox.className = "status error";
+        statusBox.textContent = "صار خطأ: " + err.message;
+        statusBox.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "إرسال البيانات";
+      }
+    });
+  </script>
+
+</body>
+</html>

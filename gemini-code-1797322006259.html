@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إعدادات الويب هوك</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0d1117;
+      color: #f0f6fc;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h2 { margin: 0 0 8px; font-size: 1.3rem; }
+    p { margin: 0 0 20px; color: #8b949e; font-size: 0.9rem; line-height: 1.5; }
+    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #c9d1d9; }
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #fff;
+      font-size: 0.9rem;
+      direction: ltr;
+      text-align: left;
+    }
+    textarea { min-height: 85px; resize: vertical; font-family: monospace; }
+    input:focus, textarea:focus { outline: none; border-color: #58a6ff; }
+    .row { display: flex; gap: 10px; }
+    button, a.btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    .save-btn { background: #238636; color: #fff; }
+    .save-btn:hover { background: #2ea043; }
+    .clear-btn { background: #21262d; color: #f85149; border: 1px solid #30363d; }
+    .back-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: #58a6ff;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .msg {
+      margin-top: 14px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+      text-align: center;
+      background: rgba(46, 160, 67, 0.15);
+      color: #3fb950;
+      border: 1px solid #2ea043;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>صفحة إعدادات الويب هوك</h2>
+    <p>حط رابط الـ Webhook هنا وراح ينحفظ تلقائياً في متصفحك وتستخدمه صفحة التسجيل.</p>
+
+    <form id="settingsForm">
+      <label for="webhookUrl">رابط الويب هوك (Webhook URL)</label>
+      <input
+        type="url"
+        id="webhookUrl"
+        placeholder="https://your-n8n.app.n8n.cloud/webhook-test/register-test"
+        required
+      >
+
+      <label for="extraJson">بيانات إضافية اختيارية (JSON - اختياري)</label>
+      <textarea
+        id="extraJson"
+        placeholder='{"source": "web-test", "env": "dev"}'
+      ></textarea>
+
+      <div class="row">
+        <button type="submit" class="save-btn">حفظ الإعدادات</button>
+        <button type="button" id="clearBtn" class="clear-btn">مسح</button>
+      </div>
+    </form>
+
+    <div id="msgBox" class="msg"></div>
+
+    <a href="index.html" class="back-link">← الذهاب إلى صفحة المستخدم</a>
+  </div>
+
+  <script>
+    const webhookInput = document.getElementById("webhookUrl");
+    const extraJsonInput = document.getElementById("extraJson");
+    const msgBox = document.getElementById("msgBox");
+
+    // تحميل المحفوظ مسبقاً عند فتح الصفحة
+    webhookInput.value = localStorage.getItem("test_webhook_url") || "";
+    extraJsonInput.value = localStorage.getItem("test_extra_json") || "";
+
+    document.getElementById("settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const url = webhookInput.value.trim();
+      const extra = extraJsonInput.value.trim();
+
+      if (extra) {
+        try {
+          JSON.parse(extra);
+        } catch {
+          alert("صيغة الـ JSON الإضافي غير صحيحة، تأكد من الأقواس وعلامات التنصيص.");
+          return;
+        }
+      }
+
+      localStorage.setItem("test_webhook_url", url);
+      localStorage.setItem("test_extra_json", extra);
+
+      msgBox.textContent = "تم حفظ رابط الويب هوك بنجاح!";
+      msgBox.style.display = "block";
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      localStorage.removeItem("test_webhook_url");
+      localStorage.removeItem("test_extra_json");
+      webhookInput.value = "";
+      extraJsonInput.value = "";
+      msgBox.textContent = "تم مسح الإعدادات المحفوظة.";
+      msgBox.style.display = "block";
+    });
+  </script>
+
+</body>
+</html>
